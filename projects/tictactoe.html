@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    gap: 24px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: 2px;
+  }
+
+  #status {
+    font-size: 1.25rem;
+    min-height: 1.5em;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 6px;
+  }
+
+  .cell {
+    background: #16213e;
+    border: 2px solid #0f3460;
+    border-radius: 12px;
+    font-size: 3rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .cell:hover { background: #1a2a50; transform: scale(1.04); }
+  .cell.x { color: #e94560; }
+  .cell.o { color: #0fbcf9; }
+  .cell.win { background: #0f3460; animation: pop 0.4s ease; }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  button {
+    padding: 10px 32px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    background: #e94560;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: background 0.2s;
+  }
+
+  button:hover { background: #c73652; }
+
+  .score {
+    display: flex;
+    gap: 32px;
+    font-size: 1.1rem;
+  }
+
+  .score span { font-weight: 700; }
+  .score .x-score { color: #e94560; }
+  .score .o-score { color: #0fbcf9; }
+</style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div class="score">
+    <div>X: <span class="x-score" id="x-score">0</span></div>
+    <div>O: <span class="o-score" id="o-score">0</span></div>
+    <div>Draws: <span id="draw-score">0</span></div>
+  </div>
+  <div id="status">X's turn</div>
+  <div class="board" id="board"></div>
+  <button id="restart">New Game</button>
+
+<script>
+  const board = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const restartBtn = document.getElementById('restart');
+  const scoreEls = {
+    X: document.getElementById('x-score'),
+    O: document.getElementById('o-score'),
+    draw: document.getElementById('draw-score'),
+  };
+
+  const WINS = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  let cells, turn, gameOver, scores = { X: 0, O: 0, draw: 0 };
+
+  function init() {
+    board.innerHTML = '';
+    cells = Array(9).fill('');
+    turn = 'X';
+    gameOver = false;
+    statusEl.textContent = "X's turn";
+
+    for (let i = 0; i < 9; i++) {
+      const div = document.createElement('div');
+      div.classList.add('cell');
+      div.dataset.index = i;
+      div.addEventListener('click', handleClick);
+      board.appendChild(div);
+    }
+  }
+
+  function handleClick(e) {
+    const i = +e.target.dataset.index;
+    if (gameOver || cells[i]) return;
+
+    cells[i] = turn;
+    const cell = e.target;
+    cell.textContent = turn;
+    cell.classList.add(turn.toLowerCase());
+
+    const winCombo = WINS.find(combo => combo.every(idx => cells[idx] === turn));
+
+    if (winCombo) {
+      gameOver = true;
+      statusEl.textContent = `${turn} wins!`;
+      scores[turn]++;
+      scoreEls[turn].textContent = scores[turn];
+      winCombo.forEach(idx => board.children[idx].classList.add('win'));
+      return;
+    }
+
+    if (cells.every(c => c)) {
+      gameOver = true;
+      statusEl.textContent = "It's a draw!";
+      scores.draw++;
+      scoreEls.draw.textContent = scores.draw;
+      return;
+    }
+
+    turn = turn === 'X' ? 'O' : 'X';
+    statusEl.textContent = `${turn}'s turn`;
+  }
+
+  restartBtn.addEventListener('click', init);
+  init();
+</script>
+</body>
+</html>
